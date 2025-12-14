@@ -2,6 +2,7 @@ import { useState } from "react";
 import axios from "axios";
 import { Button, Box, Paper, Typography, TextField } from "@mui/material";
 import { Link } from "react-router-dom";
+import jwt_decode from "jwt-decode";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -16,11 +17,22 @@ function Login() {
         password
       });
 
-      localStorage.setItem("token", res.data.token);
+      const token = res.data.token;
+      localStorage.setItem("token", token);
       setMessage(res.data.message);
-      setEmail(""); setPassword("");
+      setEmail(""); 
+      setPassword("");
 
-      window.location.href = "/welcome";
+      // Decode token to get user info including role
+      const decoded = jwt_decode(token);
+
+      // Redirect based on role
+      if (decoded.role === "admin") {
+        window.location.href = "/admin/dashboard";
+      } else {
+        window.location.href = "/welcome";
+      }
+
     } catch (error) {
       setMessage(error.response?.data?.message || "Error logging in");
     }
@@ -43,7 +55,7 @@ function Login() {
         <Button
           variant="contained"
           sx={{
-            backgroundColor: "#008CBA", // Blue to match Login button
+            backgroundColor: "#008CBA",
             color: "white",
             fontWeight: "bold",
             borderRadius: 2,
